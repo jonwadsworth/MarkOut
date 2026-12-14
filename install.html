@@ -159,6 +159,20 @@
     }
     .setup-steps li { margin-bottom: 6px; }
 
+    .hash {
+      font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+      word-break: break-all; color: var(--text);
+    }
+
+    .verify-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 24px 28px; margin-bottom: 36px;
+      font-size: 13.5px; color: var(--text2); line-height: 1.6;
+    }
+    .verify-card h2 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .verify-card p { margin-bottom: 10px; }
+    .verify-card p:last-child { margin-bottom: 0; }
+
     .source-link {
       font-size: 13px; color: var(--text3); text-align: center;
     }
@@ -208,16 +222,18 @@
       <p class="desc">
         Download a small PowerShell script, save it anywhere, and create a keyboard shortcut that points to it. No admin rights needed.
       </p>
-      <a class="download-btn" href="markout.ps1" download>Download markout.ps1</a>
+      <a class="download-btn" href="https://github.com/jonwadsworth/MarkOut/releases/download/v1.0.0/markout.ps1">Download markout.ps1 (v1.0.0)</a>
+      <p class="desc" style="margin-top:14px">SHA-256: <span class="hash">11c1c4951492f6ca23f5e75e11eb1a5a52b62178a669b7ce65ba56d53acacd6c</span></p>
 
       <div class="setup-steps">
         <h3>Setup (one time, ~2 minutes)</h3>
         <ol>
           <li>Save <code>markout.ps1</code> somewhere permanent (e.g. <code>C:\Scripts\markout.ps1</code>).</li>
+          <li>Check the file: run <code>(Get-FileHash C:\Scripts\markout.ps1).Hash</code> in PowerShell and make sure it matches the SHA-256 above. If it does not, delete the file.</li>
           <li>Right-click the file &#8594; <strong>Create shortcut</strong>.</li>
           <li>Right-click the new shortcut &#8594; <strong>Properties</strong>.</li>
           <li>In <strong>Target</strong>, change it to:<br>
-              <code>pwsh -WindowStyle Hidden -File "C:\Scripts\markout.ps1"</code></li>
+              <code>pwsh -NoProfile -WindowStyle Hidden -File "C:\Scripts\markout.ps1"</code></li>
           <li>In the <strong>Shortcut key</strong> field, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd>.</li>
           <li>Move the shortcut to your Desktop or Start Menu folder (shortcut keys only work from these locations).</li>
           <li>Click <strong>OK</strong>. Done. The shortcut is now active system-wide.</li>
@@ -232,19 +248,28 @@
       </p>
       <div class="oneliner-wrap">
         <button class="copy-cmd-btn" id="copy-cmd">Copy</button>
-        <code id="cmd-text">irm https://markout.cloud/install.ps1 | iex</code>
+        <code id="cmd-text">irm https://github.com/jonwadsworth/MarkOut/releases/download/v1.0.0/install.ps1 | iex</code>
       </div>
 
       <div class="setup-steps">
         <h3>What this does</h3>
         <ol>
-          <li>Downloads <code>markout.ps1</code> to <code>~\Documents\MarkOut\markout.ps1</code></li>
+          <li>Downloads <code>markout.ps1</code> v1.0.0 from the GitHub release</li>
+          <li>Checks its SHA-256 hash and refuses to install it if the file has been changed</li>
+          <li>Saves it to <code>~\Documents\MarkOut\markout.ps1</code></li>
           <li>Creates a Desktop shortcut with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></li>
           <li>That is it &#8212; no PATH changes, no registry edits, no services</li>
         </ol>
       </div>
     </div>
 
+  </div>
+
+  <div class="verify-card">
+    <h2>Verify and remove</h2>
+    <p>Every release is built from the public source by GitHub Actions. The release page lists a <code>SHA256SUMS</code> file, and each file has a signed build record you can check with the GitHub CLI: <code>gh attestation verify markout.ps1 --repo jonwadsworth/MarkOut</code></p>
+    <p>The shortcut runs PowerShell in a hidden window so nothing flashes on screen. MarkOut only reads and writes your clipboard when you press the shortcut. It sends nothing anywhere.</p>
+    <p>To remove MarkOut, delete the <strong>MarkOut</strong> shortcut from your Desktop and the <code>Documents\MarkOut</code> folder.</p>
   </div>
 
   <p class="source-link">

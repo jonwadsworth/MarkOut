@@ -4,7 +4,7 @@
     {
       "name": "markout",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "3737", "--directory", "C:\\Users\\u21505\\Markout"],
+      "runtimeArgs": ["-m", "http.server", "3737", "--directory", "."],
       "port": 3737
     }
   ]

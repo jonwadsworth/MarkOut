@@ -1,0 +1,47 @@
+name: Release
+
+# Runs when a version tag such as v1.0.0 is pushed. Publishes markout.ps1, install.ps1 and
+# SHA256SUMS to a GitHub Release, with a signed build provenance attestation for each file.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write      # create the release
+  id-token: write      # sign the attestation with GitHub's Sigstore identity
+  attestations: write  # store the attestation
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Check pins match this tag
+        run: tools/check-pins.sh "$GITHUB_REF_NAME"
+
+      - name: Collect release files
+        run: |
+          mkdir dist
+          cp markout.ps1 install.ps1 dist/
+          (cd dist && sha256sum markout.ps1 install.ps1 > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
+        with:
+          subject-path: |
+            dist/markout.ps1
+            dist/install.ps1
+            dist/SHA256SUMS
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/markout.ps1 dist/install.ps1 dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "MarkOut $GITHUB_REF_NAME" \
+            --notes "Verify a download: compare its SHA-256 with SHA256SUMS, or run: gh attestation verify markout.ps1 --repo $GITHUB_REPOSITORY"

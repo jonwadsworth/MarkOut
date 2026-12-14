@@ -1,0 +1,3 @@
+# Keep the exact bytes of release files, so the SHA-256 pinned in install.ps1 matches on every checkout.
+*.ps1 -text
+vendor/** -text
